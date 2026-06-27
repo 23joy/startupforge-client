@@ -1,20 +1,27 @@
 import React from 'react';
 import {ArrowRightFromSquare, Gear, Persons} from "@gravity-ui/icons";
-import {Avatar, Dropdown, Label} from "@heroui/react";
+import {Avatar, Button, Dropdown, Label} from "@heroui/react";
+import { authClient } from '@/lib/auth-client';
 
 
 
 const Profile = () => {
+        const { data: session } = authClient.useSession()
+        const user = session?.user
+         const handleLogOut=async()=>{
+        await authClient.signOut();
+
+    }
     return (
         <div>
              <Dropdown>
                     <Dropdown.Trigger className="rounded-full">
                         <Avatar>
                             <Avatar.Image
-                                alt="Junior Garcia"
-                                src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg"
+                                alt="image"
+                                src={user?.image}
                             />
-                            <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+                            <Avatar.Fallback delayMs={600}>{user?.name.charAt(0)}</Avatar.Fallback>
                         </Avatar>
                     </Dropdown.Trigger>
                     <Dropdown.Popover>
@@ -23,13 +30,13 @@ const Profile = () => {
                                 <Avatar size="sm">
                                     <Avatar.Image
                                         alt="Jane"
-                                        src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg"
+                                        src={user?.image}
                                     />
-                                    <Avatar.Fallback delayMs={600}>JD</Avatar.Fallback>
+                                    <Avatar.Fallback delayMs={600}>{user?.name.charAt(0)}</Avatar.Fallback>
                                 </Avatar>
                                 <div className="flex flex-col gap-0">
-                                    <p className="text-sm leading-5 font-medium">Jane Doe</p>
-                                    <p className="text-xs leading-none text-muted">jane@example.com</p>
+                                    <p className="text-sm leading-5 font-medium">{user?.name}</p>
+                                    <p className="text-xs leading-none text-muted">{user?.email}</p>
                                 </div>
                             </div>
                         </div>
@@ -42,7 +49,7 @@ const Profile = () => {
                             </Dropdown.Item>
                             <Dropdown.Item id="logout" textValue="Logout" variant="danger">
                                 <div className="flex w-full items-center justify-between gap-2">
-                                    <Label>Log Out</Label>
+                                    <Button onClick={handleLogOut}>Log Out</Button>
                                     <ArrowRightFromSquare className="size-3.5 text-danger" />
                                 </div>
                             </Dropdown.Item>

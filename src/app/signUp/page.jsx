@@ -1,22 +1,41 @@
 
 "use client"
-import { Card, Input, Button, TextField, Label, FieldError, Description } from "@heroui/react";
+import { Card,Select, Input, Button, TextField, Label, FieldError, Description, ListBox } from "@heroui/react";
 import { useState } from "react";
-import { select, SelectItem, } from "@heroui/react";
+
 import Link from "next/link";
 import { Icon } from "@iconify/react";
+import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
+
+
 
 const SignUpPage = () => {
     const [role, setRole] = useState("founder");
-    const onSubmit = (e) => {
+
+    const onSubmit = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
-
-        // Convert FormData to plain object
-        formData.forEach((value, key) => {
-            data[key] = value.toString();
+        const user = Object.fromEntries(formData.entries())
+        console.log(user)
+        const { data, error } = await authClient.signUp.email({
+            name: user.name,
+            password: user.password,
+            email: user.email,
+            image: user.image,
+            role: user.role,
+            plan:'free',
+            
+        })
+        if(data){
+            redirect('/')
+        }
+    };
+    const handleGoogleSingIn = async () => {
+        await authClient.signIn.social({
+            provider: "google"
         });
-        alert(`Form submitted with: ${JSON.stringify(data, null, 2)}`);
+
     };
     return (
         <div className="min-h-screen bg-[#081B29] flex items-center justify-center px-4 py-10">
@@ -29,21 +48,23 @@ const SignUpPage = () => {
                         </h1>
                         <p className="text-gray-400 mt-2"> Create your account </p>
                     </div>
-                    <form  onSubmit={onSubmit}>
+                    <form onSubmit={onSubmit}>
                         {/* Name */}
-                        <TextField isRequired>
-                            <Label className="text-cyan-500">Name</Label>
-                            <Input type="name"
-                                name="name"
-                                className={'w-full mb-3'}
-                                placeholder="Enter your name"
-                                variant="bordered"
-                                classNames={{
-                                    inputWrapper:
-                                        "border-cyan-500/30 hover:border-cyan-400 bg-[#081B29]",
-                                }} />
+                        <TextField
+                            isRequired
+                            type="name"
+                            name="name"
+                            validate={(value) => {
+                                if (value.length < 3) {
+                                    return "Name must be at least 3 characters";
+                                }
+                                return null;
+                            }}
+                        >
+                            <Label className="text-cyan-600">Name</Label>
+                            <Input placeholder="John Doe" variant="secondary" className={'rounded-xl'} />
+                            <FieldError />
                         </TextField>
-                        {/* Email */}
                         <TextField
                             isRequired
                             name="email"
@@ -63,14 +84,13 @@ const SignUpPage = () => {
 
 
                         {/* Image Upload */}
-                        <TextField isRequired>
-                            <Label className="text-cyan-500">Image file</Label>
-                            <Input type="file"
-                                name="file"
-                                className={'mb-3'}
-                                label="Profile Image"
-                                variant="bordered"
-                            />
+                        <TextField isRequired
+                            name="image"
+                            type='url'
+                        >
+                            <Label>Photo_URL</Label>
+                            <Input placeholder='Your image url' variant='secondary' className={'rounded-none'} />
+                            <FieldError />
                         </TextField>
 
                         {/* Password */}
@@ -101,42 +121,38 @@ const SignUpPage = () => {
 
 
                         {/* Role Selection */}
-                        <div className="space-y-2">
-
-                            <label className="text-white font-medium ">
-                                Select Role
-                            </label>
-
-                            <select
-                                name="role"
-                                className="w-full rounded-xl border border-cyan-500/30 bg-[#081B29] px-4 py-3 text-white outline-none focus:border-cyan-400"
-                                defaultValue=""
-                            >
-                                <option value="" disabled>
-                                    Choose your role
-                                </option>
-
-                                <option value="founder">
-                                    Founder
-                                </option>
-
-                                <option value="collaborator">
-                                    Collaborator
-                                </option>
-                            </select>
-                        </div>
+                        <Select isRequired className="w-full" name="role" placeholder="Select a role">
+                            <Label className="text-cyan-600">Select Role</Label>
+                            <Select.Trigger>
+                                <Select.Value />
+                                <Select.Indicator />
+                            </Select.Trigger>
+                            <Select.Popover>
+                                <ListBox>
+                                    <ListBox.Item id="founder" textValue="founder">
+                                        founder
+                                        <ListBox.ItemIndicator />
+                                    </ListBox.Item>
+                                    <ListBox.Item id="collaborator" textValue="collaborator">
+                                        collaborator
+                                        <ListBox.ItemIndicator />
+                                    </ListBox.Item>
+                                    
+                                </ListBox>
+                            </Select.Popover>
+                            <FieldError />
+                        </Select>
                         {/* Register Button */}
-                        <Button fullWidth size="lg" className="bg-gradient-to-r from-[#40E0D0] to-[#0A6FAF] text-white font-semibold mt-3" > Register </Button>
+                        <Button type="submit" onSubmit={onSubmit} fullWidth size="lg" className="bg-gradient-to-r from-[#40E0D0] to-[#0A6FAF] text-white font-semibold mt-3" > Register </Button>
                         <p className="text-center text-gray-400 text-sm"> Already have an account?
                             <Link href={'/signIn'} className="text-[#40E0D0] cursor-pointer ml-1 hover:underline"> Login </Link>
                         </p>
                     </form>
-                    <div className=" w-full max-w-xs ">
-                        <Button className="w-full mt-3" variant="tertiary">
-                            <Icon icon="devicon:google" />
-                            Sign in with Google
-                        </Button>
-                    </div>
+                    <p className="text-center m-3 font-extrabold">or continue with</p>
+                    <Button onClick={handleGoogleSingIn} className="w-full mt-3" variant="tertiary">
+                        <Icon icon="devicon:google" />
+                        Sign in with Google
+                    </Button>
                 </div>
             </Card>
         </div>
