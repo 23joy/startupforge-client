@@ -1,9 +1,16 @@
+'use client'
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import React from 'react';
 import { FaFacebook, FaLinkedin } from 'react-icons/fa';
 import { FaSquareTwitter } from 'react-icons/fa6';
 
 const Footer = () => {
+
+    const pathname=usePathname()
+    if(pathname.includes('deshboard')){
+        return null
+    }
     return (
         <footer className="bg-[#081B29] text-gray-300">
             <div className="max-w-7xl mx-auto px-6 py-14">

@@ -4,11 +4,20 @@ import Link from 'next/link';
 import React from 'react';
 import Profile from './Profile';
 import { authClient } from '@/lib/auth-client';
+import { usePathname } from 'next/navigation';
 
 const Navbar = () => {
     const { data: session } = authClient.useSession()
     //console.log(session)
     const user = session?.user
+
+    const handleLogOut = async () => {
+        await authClient.signOut();
+    }
+    const pathname = usePathname()
+    if (pathname.includes('deshboard')) {
+        return null
+    }
 
     return (
         <div className='flex justify-between items-center p-5'>
@@ -20,7 +29,7 @@ const Navbar = () => {
                     </div>
                     <div>
                         <Link href='/signIn'>
-                            <Button type='button'>LogOut</Button>
+                            <Button onClick={handleLogOut} type='button'>LogOut</Button>
                         </Link>
                     </div>
                     <div>

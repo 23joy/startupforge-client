@@ -2,6 +2,7 @@ import React from 'react';
 import {ArrowRightFromSquare, Gear, Persons} from "@gravity-ui/icons";
 import {Avatar, Button, Dropdown, Label} from "@heroui/react";
 import { authClient } from '@/lib/auth-client';
+import Link from 'next/link';
 
 
 
@@ -42,7 +43,9 @@ const Profile = () => {
                         </div>
                         <Dropdown.Menu>
                             <Dropdown.Item id="dashboard" textValue="Dashboard">
-                                <Label>Dashboard</Label>
+                                <Link href={'/deshboard'}>
+                                <Label >Dashboard</Label>
+                                </Link>
                             </Dropdown.Item>
                             <Dropdown.Item id="profile" textValue="Profile">
                                 <Label>Profile</Label>
